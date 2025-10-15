@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html ng-app="studentApp">
+<head>
+  <meta charset="UTF-8">
+  <title>Student Marks Dashboard</title>
+  <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.8.3/angular.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f2f2f2;
+      margin: 40px;
+    }
+    h2 {
+      text-align: center;
+      color: #333;
+    }
+    student-card {
+      display: block;
+      margin: 10px auto;
+      width: 300px;
+      padding: 12px;
+      border-radius: 10px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      background: white;
+      text-align: center;
+    }
+    .distinction { color: green; font-weight: bold; }
+    .pass { color: blue; }
+    .fail { color: red; font-weight: bold; }
+  </style>
+</head>
+<body ng-controller="StudentCtrl">
+
+  <h2>🎓 Student Marks Dashboard</h2>
+
+  <!-- Custom directive repeated for each student -->
+  <student-card ng-repeat="s in students" data="s"></student-card>
+
+  <script>
+    var app = angular.module("studentApp", []);
+
+    // Service - provides student data
+    app.service("StudentService", function() {
+      this.getStudents = function() {
+        return [
+          { name: "Arun", marks: 85 },
+          { name: "Priya", marks: 40 },
+          { name: "Kumar", marks: 65 },
+          { name: "Divya", marks: 30 }
+        ];
+      };
+    });
+
+    // Filter - grade calculation
+    app.filter("grade", function() {
+      return function(marks) {
+        if (marks >= 75) return "Distinction";
+        else if (marks >= 50) return "Pass";
+        else return "Fail";
+      };
+    });
+
+    // Controller - fetches student data using the service
+    app.controller("StudentCtrl", function($scope, StudentService) {
+      $scope.students = StudentService.getStudents();
+    });
+
+    // Directive - displays student data with color coding
+    app.directive("studentCard", function() {
+      return {
+        restrict: "E",
+        scope: { data: "=" },
+        template: `
+          <div ng-class="{
+              'distinction': data.marks >= 75,
+              'pass': data.marks >= 50 && data.marks < 75,
+              'fail': data.marks < 50
+            }">
+            <p><strong>{{data.name}}</strong></p>
+            <p>Marks: {{data.marks}}</p>
+            <p>Grade: {{data.marks | grade}}</p>
+          </div>
+        `
+      };
+    });
+  </script>
+
+</body>
+</html>
